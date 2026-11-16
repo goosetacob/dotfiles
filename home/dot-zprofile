@@ -31,10 +31,12 @@ export PATH="$GOPATH/bin:$PATH"
 [[ ! -r /Users/gustavo/.opam/opam-init/init.zsh ]] || source $HOME/.opam/opam-init/init.zsh  > /dev/null 2> /dev/null
 
 # GNU sed
-export PATH="/usr/local/opt/gnu-sed/libexec/gnubin:$PATH"
+if command -v brew >/dev/null 2>&1; then
+	export PATH="$(brew --prefix)/opt/gnu-sed/libexec/gnubin:$PATH"
+fi
 
 # Boto - used by gsutil
-export BOTO_CONFIG="$XDG_CONFIG_HOME/.boto"
+export BOTO_CONFIG="$XDG_CONFIG_HOME/boto"
 
 # Terraform - greedier by default
 export TF_CLI_ARGS_plan="--parallelism=50 -lock=false"
@@ -42,3 +44,9 @@ export TF_CLI_ARGS_apply="--parallelism=50"
 
 # claude-code
 export CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1
+
+# ollama
+export OLLAMA_HOST=http://bestia:11434
+
+# Pi coding agent - use XDG config location
+export PI_CODING_AGENT_DIR="${XDG_CONFIG_HOME}/pi/agent"

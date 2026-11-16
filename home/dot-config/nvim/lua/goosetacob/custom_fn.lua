@@ -2,54 +2,58 @@ local conf = require("telescope.config").values
 local finders = require("telescope.finders")
 local make_entry = require("telescope.make_entry")
 local pickers = require("telescope.pickers")
+local sorters = require("telescope.sorters")
 
 local M = {}
-
-local flatten = vim.tbl_flatten
 
 M.multi_rg = function(opts)
 	opts = opts or {}
 	opts.cwd = opts.cwd and vim.fn.expand(opts.cwd) or vim.loop.cwd()
 	opts.pattern = opts.pattern or "%s"
 
-	local custom_grep = finders.new_async_job({
-		command_generator = function(prompt)
-			if not prompt or prompt == "" then
-				return nil
-			end
+	local default_rg_args = {
+		"rg",
+		"--color=never",
+		"--no-heading",
+		"--with-filename",
+		"--line-number",
+		"--column",
+		"--smart-case",
+	}
 
-			local prompt_split = vim.split(prompt, "  ")
+	local live_grepper = finders.new_job(function(prompt)
+		if not prompt or prompt == "" then
+			return nil
+		end
 
-			local args = { "rg" }
-			if prompt_split[1] then
-				table.insert(args, "-e")
-				table.insert(args, prompt_split[1])
-			end
+		local space_idx = prompt:find(" ")
+		local query, path_filter
+		if space_idx then
+			query = prompt:sub(1, space_idx - 1)
+			path_filter = vim.trim(prompt:sub(space_idx + 1))
+		else
+			query = prompt
+		end
 
-			if prompt_split[2] then
-				table.insert(args, "-g")
+		local args = vim.list_extend({}, default_rg_args)
+		table.insert(args, "-e")
+		table.insert(args, query)
 
-				local pattern = prompt_split[2]
+		if path_filter and path_filter ~= "" then
+			table.insert(args, "-g")
+			table.insert(args, path_filter)
+		end
 
-				table.insert(args, string.format(opts.pattern, pattern))
-			end
-
-			return flatten({
-				args,
-				{ "--color=never", "--no-heading", "--with-filename", "--line-number", "--column", "--smart-case" },
-			})
-		end,
-		entry_maker = make_entry.gen_from_vimgrep(opts),
-		cwd = opts.cwd,
-	})
+		return args
+	end, opts.entry_maker or make_entry.gen_from_vimgrep(opts), nil, opts.cwd)
 
 	pickers
 		.new(opts, {
-			debounce = 100,
 			prompt_title = "Live Rg",
-			finder = custom_grep,
+			debounce = 100,
+			finder = live_grepper,
 			previewer = conf.grep_previewer(opts),
-			sorter = require("telescope.sorters").empty(),
+			sorter = sorters.highlighter_only(opts),
 		})
 		:find()
 end

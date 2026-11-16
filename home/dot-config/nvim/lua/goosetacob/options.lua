@@ -2,7 +2,8 @@
 vim.g.loaded_matchparen = true
 -- netrw delete
 vim.g.netrw_localrmdir = "rm -r"
-vim.g.grepprg = "rg"
+vim.opt.grepprg = "rg --vimgrep --smart-case"
+vim.opt.grepformat = "%f:%l:%c:%m"
 
 vim.g.skip_ts_context_commentstring_module = true
 

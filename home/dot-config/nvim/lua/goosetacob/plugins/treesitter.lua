@@ -1,25 +1,30 @@
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
+		lazy = false,
 		build = ":TSUpdate",
-		event = { "BufReadPre", "BufNewFile" },
 		config = function()
-			require("nvim-treesitter").setup({
-				ensure_installed = {
-					"bash",
-					"c",
-					"dockerfile",
-					"javascript",
-					"json",
-					"lua",
-					"markdown",
-					"python",
-					"tsx",
-					"typescript",
-					"vim",
-					"yaml",
-				},
-				auto_install = true,
+			require("nvim-treesitter").setup({})
+
+			-- install is async; no-op when parsers already present
+			require("nvim-treesitter").install({
+				"bash",
+				"c",
+				"cmake",
+				"cpp",
+				"dockerfile",
+				"gitignore",
+				"javascript",
+				"json",
+				"lua",
+				"make",
+				"markdown",
+				"markdown_inline",
+				"python",
+				"tsx",
+				"typescript",
+				"vim",
+				"yaml",
 			})
 
 			-- Enable treesitter highlighting

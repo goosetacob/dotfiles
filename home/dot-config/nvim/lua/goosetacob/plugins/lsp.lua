@@ -91,19 +91,39 @@ return {
 						enable = true,
 					},
 					inlayHints = {
-						lifetimeElisionHints = {
-							enable = "always",
-							useParameterNames = true,
-						},
-						maxLength = 25,
-						parameterHintsPrefix = "<- ",
-						otherHintsPrefix = "=> ",
+						-- lifetimeElisionHints = {
+						-- 	enable = "always",
+						-- 	useParameterNames = true,
+						-- },
+						-- maxLength = 25,
+						-- parameterHintsPrefix = "<- ",
+						-- otherHintsPrefix = "=> ",
+						typeHints = { enable = false },
+						parameterHints = { enable = false },
+						chainingHints = { enable = false },
+						lifetimeElisionHints = { enable = "never" },
+						closureReturnTypeHints = { enable = "never" },
 					},
 					completion = {
 						addCallParentheses = true,
 						addCallArgumentSnippets = true,
 					},
 				},
+			},
+		})
+
+		vim.lsp.config("clangd", {
+			cmd = {
+				"clangd",
+				"--background-index",
+				"--clang-tidy",
+				"--header-insertion=iwyu",
+				"--completion-style=detailed",
+				"--pch-storage=memory",
+			},
+			init_options = {
+				usePlaceholders = true,
+				completeUnimported = true,
 			},
 		})
 
@@ -117,6 +137,7 @@ return {
 			automatic_installation = false,
 			-- list of servers for mason to install
 			ensure_installed = {
+				"clangd",
 				"bashls",
 				"lua_ls",
 				"pyright",
@@ -132,7 +153,6 @@ return {
 				function(server_name)
 					vim.lsp.config(server_name, {
 						capabilities = capabilities,
-						offset_encoding = "utf-16",
 					})
 				end,
 			},
@@ -142,6 +162,7 @@ return {
 			ensure_installed = {
 				"eslint_d", -- js linter
 				"prettierd", -- js formatter
+				"clang-format", -- c/c++ formatter
 				"stylua", -- lua formatter
 				-- "sql-formatter",
 				"sqlfluff",

@@ -1,0 +1,29 @@
+{
+  "compaction": {
+    "enabled": false
+  },
+  "defaultProvider": "openrouter",
+  "defaultModel": "moonshotai/kimi-k2.7-code",
+  "enableInstallTelemetry": false,
+  "followUpMode": "all",
+  "hideThinkingBlock": true,
+  "lastChangelogVersion": "1.5.2",
+  "modelThinkingLevels": {
+    "bestia/deepseek-r1:14b": "low"
+  },
+  "packages": ["npm:pi-web-access", "npm:@bacnh85/pi-plan"],
+  "showCacheMissNotices": true,
+  "pi-plan": {
+    "autoFlow": false,
+    "workspaceGuard": "block",
+    "flowIsolation": "off",
+    "plansDir": ".agents/plans"
+  },
+  "steeringMode": "all",
+  "theme": "dark",
+  "tuiMode": "regular",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:@bacnh85/pi-plan\",\"scope\":\"user\"}": "0.16.7"
+  }
+}

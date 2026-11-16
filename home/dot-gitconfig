@@ -43,7 +43,6 @@
 	algorithm = histogram
 	colorMoved = plain
 	mnemonicPrefix = true
-	renames = true
 
 [rebase]
 	instructionFormat = "[%an - %ar] %s"
@@ -65,7 +64,6 @@
 [alias]
 	recent-branches = for-each-ref --sort=-committerdate refs/heads/ --count=15 --format='%(HEAD) %(color:yellow)%(refname:short)%(color:reset) - %(contents:subject) - %(authorname) (%(color:green)%(committerdate:relative)%(color:reset))'
 	hist = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr)%Creset' --abbrev-commit --date=relative
-	commit = commit -n
 	co = checkout
 	br = branch --sort=-committerdate
 	st = status -s
@@ -76,8 +74,8 @@
 	sw = ! "f () { QUERY=${1:-'-'}; echo $QUERY; git br | fzf -q $QUERY | xargs git checkout; }; f"
 	jump = "!$(brew --prefix git)/share/git-core/contrib/git-jump/git-jump"
 	pr = !gh pr view --web 2>/dev/null || gh pr create --web
-	dependabot-alerts-critical = !gh api \"repos/{owner}/{repo}/dependabot/alerts?state=open&severity=critical\"
-	dependabot-alerts = !gh api \"repos/{owner}/{repo}/dependabot/alerts?state=open&severity=critical,high\"
+	dependabot-alerts-critical = !gh api "repos/{owner}/{repo}/dependabot/alerts?state=open&severity=critical" --jq '.[] | {number, state, severity, package: .dependency.package.name, title}'
+	dependabot-alerts = !gh api "repos/{owner}/{repo}/dependabot/alerts?state=open&severity=critical,high" --jq '.[] | {number, state, severity, package: .dependency.package.name, title}'
 
 [interactive]
 	diffFilter = diff-so-fancy --patch
