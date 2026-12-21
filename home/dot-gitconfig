@@ -1,17 +1,9 @@
 [user]
 	name = Gustavo Blanco
 	email = gustavo.jr.blanco@gmail.com
-	; ln -sFf ~/.ssh/id_ed25519.pub ~/.ssh/gh.pub && ln -sFf ~/.ssh/id_ed25519 ~/.ssh/gh
-	signingkey = ~/.ssh/id_gh.pub
 
 [github]
 	user = goosetacob
-
-[gpg]
-	format = ssh
-
-[gpg "ssh"]
-	allowedSignersFile = ~/.ssh/allowed_signers
 
 [core]
 	editor = nvim
@@ -51,14 +43,12 @@
 	updateRefs = true
 
 [commit]
-	gpgsign = true
 	verbose = true
 
 [branch]
 	sort = -committerdate
 
 [tag]
-	gpgsign = true
 	sort = version:refname
 
 [alias]
@@ -95,5 +85,8 @@
 	enabled = true
 	autoupdate = true
 
-; [help]
-; 	autocorrect = prompt
+[url "git@github.com:"]
+	insteadOf = https://github.com/
+
+[include]
+    path = ~/.gitconfig.local
