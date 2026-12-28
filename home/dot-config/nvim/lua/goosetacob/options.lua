@@ -61,3 +61,5 @@ vim.opt.mouse = "a"
 
 vim.opt.spell = true
 vim.opt.spelllang = "en_us"
+
+vim.opt.winborder = "rounded"
