@@ -1,29 +1,45 @@
 {
   "compaction": {
-    "enabled": false
+    "enabled": true,
+    "reserveTokens": 4096,
+    "keepRecentTokens": 12000,
+    "modelOverrides": {
+      "bestia/qwen3.8-27b": {
+        "reserveTokens": 4096,
+        "keepRecentTokens": 12000
+      }
+    }
   },
-  "defaultProvider": "openrouter",
-  "defaultModel": "moonshotai/kimi-k2.7-code",
+  "defaultProvider": "pi-claude-cli",
+  "defaultModel": "claude-opus-5-6",
   "enableInstallTelemetry": false,
+  "enabledModels": [
+    "pi-claude-cli/claude-opus-5-6",
+    "pi-claude-cli/claude-sonnet-5-6",
+    "pi-claude-cli/claude-haiku-5-5",
+    "llama.cpp/*"
+  ],
+  "extensions": [],
   "followUpMode": "all",
   "hideThinkingBlock": true,
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.12.0",
   "modelThinkingLevels": {
-    "bestia/deepseek-r1:14b": "low"
+    "bestia/qwen3.8-27b": "low"
   },
-  "packages": ["npm:pi-web-access", "npm:@bacnh85/pi-plan"],
-  "showCacheMissNotices": true,
-  "pi-plan": {
-    "autoFlow": false,
-    "workspaceGuard": "block",
-    "flowIsolation": "off",
-    "plansDir": ".agents/plans"
-  },
+  "packages": [
+    "npm:pi-web-access",
+    "~/Projects/pi-claude-cli"
+  ],
   "steeringMode": "all",
   "theme": "dark",
   "tuiMode": "regular",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
-    "{\"source\":\"npm:@bacnh85/pi-plan\",\"scope\":\"user\"}": "0.16.7"
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0"
+  },
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
   }
 }
