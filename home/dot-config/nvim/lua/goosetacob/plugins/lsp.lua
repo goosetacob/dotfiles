@@ -76,7 +76,44 @@ return {
 			end,
 		})
 
+		-- Standalone .rs files (not in a Cargo project): root at the file's directory and pass its
+		-- .rs files as `detachedFiles`, checking them with clippy-driver since cargo can't.
+		-- Don't use `{saved_file}` in the check command: workspace-wide re-checks can't fill it
+		-- and discard the results.
+		local default_rust_analyzer_config = vim.lsp.config.rust_analyzer
+		assert(default_rust_analyzer_config, "nvim-lspconfig has no rust_analyzer config")
+
+		local rust_project_markers = { "Cargo.toml", "rust-project.json" }
+		local function in_rust_project(path)
+			return #vim.fs.find(rust_project_markers, { path = path, upward = true, limit = 1 }) > 0
+		end
+
 		vim.lsp.config("rust_analyzer", {
+			root_dir = function(bufnr, on_dir)
+				local fname = vim.api.nvim_buf_get_name(bufnr)
+				if in_rust_project(vim.fs.dirname(fname)) then
+					return default_rust_analyzer_config.root_dir(bufnr, on_dir)
+				end
+				on_dir(vim.fs.dirname(fname))
+			end,
+			before_init = function(init_params, config)
+				if config.root_dir and not in_rust_project(config.root_dir) then
+					local settings = config.settings["rust-analyzer"]
+					settings.detachedFiles = vim.fn.glob(config.root_dir .. "/*.rs", false, true)
+					settings.check = vim.tbl_extend("force", settings.check or {}, {
+						invocationStrategy = "once",
+						overrideCommand = vim.list_extend({
+							"sh",
+							"-c",
+							'out_dir="$1"; shift; for f in "$@"; do clippy-driver --edition=2015 --error-format=json --emit=metadata --out-dir "$out_dir" "$f"; done',
+							"sh",
+							vim.fn.stdpath("cache") .. "/rust-analyzer-standalone",
+						}, settings.detachedFiles),
+					})
+				end
+				-- copies settings["rust-analyzer"] into initializationOptions
+				default_rust_analyzer_config.before_init(init_params, config)
+			end,
 			settings = {
 				["rust-analyzer"] = {
 					cargo = {
@@ -126,6 +163,16 @@ return {
 				completeUnimported = true,
 			},
 		})
+
+		vim.lsp.config("roc", {
+			cmd = { "roc", "experimental-lsp" },
+			filetypes = { "roc" },
+			root_markers = { "main.roc", ".git" },
+			on_init = function(client)
+				client.server_capabilities.inlayHintProvider = nil
+			end,
+		})
+		vim.lsp.enable("roc")
 
 		require("mason").setup()
 
@@ -181,7 +228,7 @@ return {
 				-- end
 
 				-- Enable inlay hints for supported servers
-				if vim.lsp.inlay_hint and client:supports_method("textDocument/inlayHint") then
+				if client and vim.lsp.inlay_hint and client:supports_method("textDocument/inlayHint") then
 					vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
 				end
 

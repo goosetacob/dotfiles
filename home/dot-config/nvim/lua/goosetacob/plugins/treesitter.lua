@@ -21,6 +21,7 @@ return {
 				"markdown",
 				"markdown_inline",
 				"python",
+				"roc",
 				"tsx",
 				"typescript",
 				"vim",

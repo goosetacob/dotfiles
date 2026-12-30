@@ -25,8 +25,14 @@ return {
 					"ruff_format", -- To run the formatter. (ruff with argument format)
 				},
 				toml = { "taplo" },
+				roc = { "roc" },
 			},
 			formatters = {
+				roc = {
+					command = "roc",
+					args = { "fmt", "--stdin" },
+					stdin = true,
+				},
 				sql_formatter = {
 					prepend_args = {
 						"--config",
