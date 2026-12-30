@@ -6,16 +6,25 @@ set -Eeuo pipefail
 trap cleanup SIGINT SIGTERM ERR EXIT
 
 usage() {
-  cat << EOF # remove the space between << and EOF, this is due to web plugin issue
-Usage: $(basename "${BASH_SOURCE[0]}") [-h] [-v] [-l] repository
+  setup_colors
+  cat >&2 <<EOF
+${BOLD}git bare-clone${NOFORMAT} — clone a repo for working from worktrees
 
-Clone a bare git repo and set up environment for working comfortably and exclusively from worktrees.
+${BOLD}Usage:${NOFORMAT} git bare-clone [options] <repository>
 
-Available options:
+Clones into the current directory, so run it from a new, empty one.
+The bare repo goes in .bare, with a .git file pointing at it.
 
--h, --help      Print this help and exit
--v, --verbose   Print script debug info
--l, --location  Location of the bare repo contents (default: .bare)
+${BOLD}Options:${NOFORMAT}
+  -l, --location <dir>    Where to put the bare repo (default: .bare)
+  -v, --verbose           Print script debug info
+  --no-color              Disable colored output
+  -h, --help              Show this help (alias: ${DIM}help${NOFORMAT})
+
+${BOLD}Example:${NOFORMAT}
+  mkdir foo && cd foo
+  git bare-clone git@github.com:you/foo.git
+  git wt add my-feature   ${DIM}Create a worktree, see: git wt help${NOFORMAT}
 EOF
   exit
 }
@@ -26,9 +35,9 @@ cleanup() {
 
 setup_colors() {
   if [[ -t 2 ]] && [[ -z "${NO_COLOR-}" ]] && [[ "${TERM-}" != "dumb" ]]; then
-    NOFORMAT='\033[0m' RED='\033[0;31m' GREEN='\033[0;32m' ORANGE='\033[0;33m' BLUE='\033[0;34m' PURPLE='\033[0;35m' CYAN='\033[0;36m' YELLOW='\033[1;33m'
+    NOFORMAT=$'\033[0m' RED=$'\033[0;31m' GREEN=$'\033[0;32m' ORANGE=$'\033[0;33m' BLUE=$'\033[0;34m' PURPLE=$'\033[0;35m' CYAN=$'\033[0;36m' YELLOW=$'\033[1;33m' BOLD=$'\033[1m' DIM=$'\033[2m'
   else
-    NOFORMAT='' RED='' GREEN='' ORANGE='' BLUE='' PURPLE='' CYAN='' YELLOW=''
+    NOFORMAT='' RED='' GREEN='' ORANGE='' BLUE='' PURPLE='' CYAN='' YELLOW='' BOLD='' DIM=''
   fi
 }
 
@@ -48,7 +57,7 @@ parse_params() {
 
   while :; do
     case "${1-}" in
-    -h | --help) usage ;;
+    -h | --help | help) usage ;;
     -v | --verbose) set -x ;;
     --no-color) NO_COLOR=1 ;;
     -l | --location)
@@ -65,7 +74,7 @@ parse_params() {
 
   # check required params and arguments
   # [[ -z "${param-}" ]] && die "Missing required parameter: param"
-  [[ ${#args[@]} -eq 0 ]] && die "Missing script arguments"
+  [[ ${#args[@]} -eq 0 ]] && die "Missing <repository>. Run 'git bare-clone -h' for usage."
 
   return 0
 }
