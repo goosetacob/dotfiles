@@ -45,8 +45,5 @@ export TF_CLI_ARGS_apply="--parallelism=50"
 # claude-code
 export CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1
 
-# ollama
-export OLLAMA_HOST=http://bestia:11434
-
 # Pi coding agent - use XDG config location
 export PI_CODING_AGENT_DIR="${XDG_CONFIG_HOME}/pi/agent"
