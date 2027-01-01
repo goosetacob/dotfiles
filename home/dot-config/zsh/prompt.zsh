@@ -8,10 +8,6 @@ zstyle ':vcs_info:git*' formats ' %b'
 # colors
 # https://unix.stackexchange.com/questions/124407/what-color-codes-can-i-use-in-my-bash-ps1-prompt
 
-exists() {
-  command -v "$1" >/dev/null 2>&1
-}
-
 bold() {
     echo -n "%B$1%b"
 }
@@ -47,26 +43,10 @@ suspended_jobs() {
     fi
 }
 
-node_prompt() {
-    [[ -f package.json || -d node_modules ]] || return
-
-    local version=''
-    local node_icon='\ue718'
-
-    if exists node; then
-        version=$(node -v 2>/dev/null)
-    fi
-
-    [[ -n version ]] || return
-
-    write '029' "$node_icon $version"
-}
-
 git_status_done() {
-    # Skip if job failed
-    [[ $2 -ne 0 ]] && return
-
-    local git_info="$3"
+    # The job fails outside a git repo: clear the old status instead of keeping it
+    local git_info=""
+    [[ $2 -eq 0 ]] && git_info="$3"
     local jobs_info="$(suspended_jobs)"
 
     # Build status line with spacing
@@ -78,7 +58,7 @@ git_status_done() {
 }
 
 git_status() {
-    cd -q "$1"
+    cd -q "$1" || return
     is_git || return
 
     vcs_info
@@ -184,23 +164,22 @@ async_init
 async_start_worker vcs_info
 async_register_callback vcs_info git_status_done
 
-add-zsh-hook precmd () {
+prompt_git_precmd() {
     # Just trigger async job, don't print anything
     # (directory will be part of PROMPT now)
     async_job vcs_info git_status "$PWD"
 }
+add-zsh-hook precmd prompt_git_precmd
+
+# Don't show the previous directory's git status while the new one loads
+prompt_git_chpwd() {
+    async_flush_jobs vcs_info
+    GIT_STATUS_INFO=""
+}
+add-zsh-hook chpwd prompt_git_chpwd
 
 # Virtualenv prompt styling (green)
 ZSH_THEME_VIRTUALENV_PREFIX="%F{002}("
 ZSH_THEME_VIRTUALENV_SUFFIX=")%f "
 
-case "$OSTYPE" in
-darwin*)
-    PROMPT_HOST=""
-    ;;
-linux*) # debian machines show host
-    PROMPT_HOST="%B%F{013}%m%f%b "
-    ;;
-esac
-
-export PROMPT=$'\n${PROMPT_HOST}$(virtualenv_prompt_info)%B%F{014}%~%f%b$GIT_STATUS_INFO\n%(?.%F{002}.%F{009})$PROMPT_SYMBOL%f '
+export PROMPT=$'\n%B%F{013}%m%f%b $(virtualenv_prompt_info)%B%F{014}%~%f%b$GIT_STATUS_INFO\n%(?.%F{002}.%F{009})$PROMPT_SYMBOL%f '
