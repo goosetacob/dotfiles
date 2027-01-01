@@ -194,5 +194,13 @@ add-zsh-hook precmd () {
 ZSH_THEME_VIRTUALENV_PREFIX="%F{002}("
 ZSH_THEME_VIRTUALENV_SUFFIX=")%f "
 
-export PROMPT=$'\n$(virtualenv_prompt_info)%B%F{014}%~%f%b$GIT_STATUS_INFO\n%(?.%F{002}.%F{009})$PROMPT_SYMBOL%f '
-# export PROMPT=$'\n%B%F{014}%~%f%b$GIT_STATUS_INFO\n%(?.%F{002}.%F{009})$PROMPT_SYMBOL%f '
+case "$OSTYPE" in
+darwin*)
+    PROMPT_HOST=""
+    ;;
+linux*) # debian machines show host
+    PROMPT_HOST="%B%F{013}%m%f%b "
+    ;;
+esac
+
+export PROMPT=$'\n${PROMPT_HOST}$(virtualenv_prompt_info)%B%F{014}%~%f%b$GIT_STATUS_INFO\n%(?.%F{002}.%F{009})$PROMPT_SYMBOL%f '
