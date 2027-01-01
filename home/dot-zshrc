@@ -51,6 +51,16 @@ alias ls="eza --group-directories-first"
 alias cat="bat --paging=never --style=plain"
 alias comm="comm -12"
 
+# os config
+case "$OSTYPE" in
+darwin*)
+  SERIAL_DEVICE_GLOB="/dev/cu.usbmodem*"
+  ;;
+linux*) # Debian
+  SERIAL_DEVICE_GLOB="/dev/ttyACM*"
+  ;;
+esac
+
 # utils
 function docker-clean {
   docker ps -a -q | xargs docker rm -f 2>/dev/null
@@ -65,7 +75,7 @@ function docker-clean {
 }
 
 function serial-connect {
-  local serial_device=`ls /dev/cu.usbmodem* | gum choose`
+  local serial_device=`ls ${~SERIAL_DEVICE_GLOB} | gum choose`
   local baud_rate=`gum input --prompt='baud: ' --value=115200`
 
   # exit with: CTRL+SHFT+A and then CTRL+SHFT+X

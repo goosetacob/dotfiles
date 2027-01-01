@@ -7,19 +7,31 @@ export LOCAL_BIN="$HOME/.local/bin"
 # local bin
 export PATH="$LOCAL_BIN:$PATH"
 
-# M1 Max
-export ARCHFLAGS='-arch arm64'
-
 # OhMyZsh
 export ZSH_CUSTOM="$XDG_DATA_HOME/ohmyzsh/custom"
 
-# Homebrew aarm64
-if [[ -x /opt/homebrew/bin/brew ]]; then
-	eval "$(/opt/homebrew/bin/brew shellenv)"
-fi
+# os config
+case "$OSTYPE" in
+darwin*)
+	# MacOS
 
-# Homebrew
-export HOMEBREW_NO_AUTO_UPDATE=1
+	# M1 Max 
+	export ARCHFLAGS='-arch arm64'
+
+	# Homebrew
+	export HOMEBREW_NO_AUTO_UPDATE=1
+	if [[ -x /opt/homebrew/bin/brew ]]; then
+		eval "$(/opt/homebrew/bin/brew shellenv)"
+
+		# GNU sed
+		export PATH="$HOMEBREW_PREFIX/opt/gnu-sed/libexec/gnubin:$PATH"
+
+	fi
+	;;
+linux*)
+	# Debian
+	;;
+esac
 
 # Nodejs
 export N_PREFIX="$XDG_DATA_HOME/n"
@@ -30,12 +42,7 @@ export GOPATH=$HOME/Projects/go
 export PATH="$GOPATH/bin:$PATH"
 
 # OCaml
-[[ ! -r /Users/gustavo/.opam/opam-init/init.zsh ]] || source $HOME/.opam/opam-init/init.zsh  > /dev/null 2> /dev/null
-
-# GNU sed
-if command -v brew >/dev/null 2>&1; then
-	export PATH="$(brew --prefix)/opt/gnu-sed/libexec/gnubin:$PATH"
-fi
+[[ ! -r $HOME/.opam/opam-init/init.zsh ]] || source $HOME/.opam/opam-init/init.zsh  > /dev/null 2> /dev/null
 
 # Boto - used by gsutil
 export BOTO_CONFIG="$XDG_CONFIG_HOME/boto"
