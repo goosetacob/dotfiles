@@ -1,5 +1,6 @@
 -- Sessionizer: pick a project folder with fzf and switch to its Rex session,
--- creating the session first if it doesn't exist yet.
+-- creating the session first if it doesn't exist yet. Sessions that don't
+-- belong to any listed folder are offered too.
 --
 -- Run with `rex do ~/.config/rex/sessionizer.lua` from inside a terminal;
 -- init.lua binds ctrl+a>f to open it in a floating pane.
@@ -58,29 +59,65 @@ for _, group in ipairs(groups) do
 end
 table.sort(folders, function(a, b) return a > b end)
 
--- 2. Let the user pick one. fzf draws on the terminal and prints the choice.
-local picked = rex.exec({ "fzf", "--reverse", "--tac", "--no-sort" },
-                        { stdin = table.concat(folders, "\n") .. "\n" })
-if not picked or not picked.ok then return end -- fzf missing, or Esc pressed
-local folder = picked.stdout:gsub("\n+$", "")
-if folder == "" then return end
-
--- 3. Find the folder's session, or create it with a shell in that folder.
-local name = session_name(folder)
-local session_id
-
-local sessions = rex.call("session.list")
-for _, s in ipairs(sessions and sessions.sessions or {}) do
-  if s.label == name then session_id = s.session_id end
+-- 2. Index the existing sessions by label, to mark their folders in the picker.
+local sessions, list_err = rex.call("session.list")
+if not sessions then -- show why before the pane closes
+  print(list_err)
+  rex.sleep(5)
+  return
+end
+local session_ids = {}
+for _, s in ipairs(sessions.sessions or {}) do
+  if s.label then session_ids[s.label] = s.session_id end
 end
 
-if not session_id then
+-- 3. Let the user pick one. Each line is "target<TAB>display text": fzf shows
+-- and searches only the display text, and prints only the target, which is a
+-- session ID if the session exists and a folder path otherwise.
+local function session_line(session_id, text)
+  return session_id .. "\t\27[32m● " .. text .. "\27[0m"
+end
+
+local folder_lines = {}
+local listed = {} -- IDs of the sessions shown as a folder
+for _, path in ipairs(folders) do
+  local id = session_ids[session_name(path)]
+  if id then listed[id] = true end
+  folder_lines[#folder_lines + 1] = id and session_line(id, path)
+                                    or path .. "\t  " .. path
+end
+
+-- --tac reverses the input, so the sessions without a folder go first here to
+-- appear below the folders.
+local lines = {}
+for _, s in ipairs(sessions.sessions or {}) do
+  if not listed[s.session_id] then
+    local label = s.label ~= "" and s.label or s.session_id
+    lines[#lines + 1] = session_line(s.session_id, label)
+  end
+end
+for _, line in ipairs(folder_lines) do lines[#lines + 1] = line end
+
+local picked = rex.exec({ "fzf", "--reverse", "--tac", "--no-sort", "--ansi",
+                          "--delimiter=\t", "--with-nth=2", "--accept-nth=1",
+                          "--style=full", "--highlight-line",
+                          "--info=inline-right",
+                          "--list-label= Projects ",
+                          "--ghost=Pick a project" },
+                        { stdin = table.concat(lines, "\n") .. "\n" })
+if not picked or not picked.ok then return end -- fzf missing, or Esc pressed
+local target = picked.stdout:gsub("\n+$", "")
+if target == "" then return end
+
+-- 4. If a folder without a session was picked, create one with a shell there.
+local session_id = target
+if target:sub(1, 1) == "/" then
   local created, err = rex.call("session.create", {
-    label = name,
+    label = session_name(target),
     initial_windows = { {
       layout = rex.layout.block{
         flavor  = "com.superlogical.terminal.shell",
-        options = { cwd = folder },
+        options = { cwd = target },
       },
     } },
   })
@@ -88,7 +125,7 @@ if not session_id then
   session_id = created.session_id
 end
 
--- 4. Show it in the Rex app. This needs Remote Control turned on in
+-- 5. Show it in the Rex app. This needs Remote Control turned on in
 -- Rex Settings > Rex Server. On failure, show why before the pane closes.
 local ok, err = pcall(rex.client.queue, "session.select", { session_id = session_id })
 if not ok then
